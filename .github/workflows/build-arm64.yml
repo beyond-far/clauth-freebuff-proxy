@@ -1,0 +1,27 @@
+name: build-arm64
+
+on:
+  workflow_dispatch:   # 只允许手动触发
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun build --compile --target=bun-linux-arm64 --outfile clauth-freebuff-proxy-linux-arm64 src/index.ts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clauth-freebuff-proxy-linux-arm64
+          path: clauth-freebuff-proxy-linux-arm64
+          if-no-files-found: error
